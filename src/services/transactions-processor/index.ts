@@ -1,5 +1,6 @@
 import { config } from "../../config";
 import type { Transaction } from "../../integrations/up-bank";
+import { findFuzzyMatch } from "./fuzzy-match";
 
 // Hardcoded to one fixed session for now — revisit once transactions need to be
 // matched against whichever session is currently active.
@@ -54,8 +55,34 @@ export async function process(transaction: Transaction): Promise<void> {
   console.log("[transactions-processor] sessionParticipants", sessionParticipants);
   console.log("[transactions-processor] transaction", transaction);
 
-  const match =
+  const regexMatch =
     findMatch(transaction.description, sessionParticipants) ??
     findMatch(transaction.message, sessionParticipants);
+
+  let match = regexMatch;
+  let confidence = 1;
+
+  // Regex only catches literal substrings — fall back to Claude for cases like
+  // "Oliver" vs "Ollie" or a Thai name vs its English nickname that regex can't
+  // reason about. Only spend the API call when regex found nothing.
+  if (!match) {
+    const fuzzy = await findFuzzyMatch(
+      { description: transaction.description, message: transaction.message },
+      sessionParticipants.map((participant) => participant.name)
+    );
+    match = sessionParticipants.find((participant) => participant.name === fuzzy.name);
+    confidence = fuzzy.confidence;
+  }
+
   console.log("[transactions-processor] match", match);
+
+  if (match) {
+    const webappPayload = {
+      name: match.name,
+      payIdName: transaction.description,
+      amount: transaction.amount,
+      confidence,
+    };
+    console.log("[transactions-processor] webapp payload", webappPayload);
+  }
 }
