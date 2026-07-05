@@ -35,7 +35,7 @@ export function parseWebhookEvent(rawBody: Buffer): WebhookEvent {
     id: data.id,
     eventType: data.attributes.eventType,
     webhookId: data.relationships.webhook.data.id,
-    transactionId: data.relationships.transaction.data?.id ?? null,
+    transactionId: data.relationships.transaction?.data?.id ?? null,
     createdAt: data.attributes.createdAt,
   };
 }

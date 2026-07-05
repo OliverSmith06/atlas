@@ -73,7 +73,8 @@ export interface UpWebhookEventResource {
   };
   relationships: {
     webhook: { data: { type: "webhooks"; id: string } };
-    transaction: { data: { type: "transactions"; id: string } } | { data: null };
+    // Absent entirely on PING events — only present for TRANSACTION_* events.
+    transaction?: { data: { type: "transactions"; id: string } | null };
   };
 }
 
