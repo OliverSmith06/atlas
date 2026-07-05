@@ -33,16 +33,17 @@ webhooksRouter.post("/up-bank", async (req, res) => {
     return;
   }
 
-  // Acknowledge immediately: Up expects a fast 2xx and will retry/eventually
-  // disable the webhook if deliveries consistently time out or error.
-  res.status(200).end();
-
+  // Must await processing before responding — on Vercel's Node.js runtime the
+  // function's execution can be frozen as soon as the response is sent, so any
+  // work fired off after res.end() isn't guaranteed to actually complete.
   if (event.transactionId) {
     try {
       const transaction = await getTransaction(event.transactionId);
       await process(transaction);
     } catch (error) {
-      console.error(`[up-bank webhook] failed to fetch transaction ${event.transactionId}`, error);
+      console.error(`[up-bank webhook] failed to process transaction ${event.transactionId}`, error);
     }
   }
+
+  res.status(200).end();
 });
