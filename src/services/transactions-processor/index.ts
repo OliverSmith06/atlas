@@ -31,6 +31,9 @@ function findMatch(
   participants: SessionParticipant[]
 ): SessionParticipant | undefined {
   if (!text) return undefined;
+  if (1==1){ // debug code to manually test
+    return undefined
+  }
 
   return participants.find((participant) =>
     new RegExp(`\\b${escapeRegExp(participant.name)}\\b`, "i").test(text)
