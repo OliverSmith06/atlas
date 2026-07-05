@@ -31,9 +31,6 @@ function findMatch(
   participants: SessionParticipant[]
 ): SessionParticipant | undefined {
   if (!text) return undefined;
-  if (1==1){ // debug code to manually test
-    return undefined
-  }
 
   return participants.find((participant) =>
     new RegExp(`\\b${escapeRegExp(participant.name)}\\b`, "i").test(text)
@@ -81,6 +78,7 @@ export async function process(transaction: Transaction): Promise<void> {
 
   if (match) {
     const webappPayload = {
+      id: match.id,
       name: match.name,
       payIdName: transaction.description,
       amount: transaction.amount,
