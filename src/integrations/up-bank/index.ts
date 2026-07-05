@@ -31,6 +31,7 @@ function toTransaction(resource: UpTransactionResource): Transaction {
     accountId: resource.relationships.account.data.id,
     status: resource.attributes.status,
     description: resource.attributes.description,
+    message: resource.attributes.message,
     amount: {
       currencyCode: resource.attributes.amount.currencyCode,
       value: Number(resource.attributes.amount.value),

@@ -5,6 +5,7 @@ import {
   parseWebhookEvent,
   verifyWebhookSignature,
 } from "../integrations/up-bank";
+import { process } from "../services/transactions-processor";
 
 export const webhooksRouter = Router();
 
@@ -39,8 +40,7 @@ webhooksRouter.post("/up-bank", async (req, res) => {
   if (event.transactionId) {
     try {
       const transaction = await getTransaction(event.transactionId);
-      console.log(`[up-bank webhook] ${event.eventType}`, transaction);
-      // TODO: hand off `transaction` to the transactions processor.
+      await process(transaction);
     } catch (error) {
       console.error(`[up-bank webhook] failed to fetch transaction ${event.transactionId}`, error);
     }

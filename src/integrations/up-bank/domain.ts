@@ -10,6 +10,7 @@ export interface Transaction {
   accountId: string;
   status: "HELD" | "SETTLED";
   description: string;
+  message: string | null;
   amount: { currencyCode: string; value: number };
   settledAt: string | null;
   createdAt: string;
